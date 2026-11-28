@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wind Turbine Power</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .turbine-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .turbine-card {
+            width: min(100%, 750px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .turbine-card h1 {
+            margin-bottom: 12px;
+            font-size: 28px;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .description {
+            margin-bottom: 30px;
+            color: #aaaaaa;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .visual-area {
+            position: relative;
+            height: 300px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(#101a24, #18232c);
+            border: 1px solid #303030;
+            border-radius: 15px;
+        }
+
+        .sun {
+            position: absolute;
+            top: 35px;
+            right: 55px;
+            width: 55px;
+            height: 55px;
+            background: #f5c542;
+            border-radius: 50%;
+            box-shadow: 0 0 35px rgba(245, 197, 66, 0.3);
+        }
+
+        .cloud {
+            position: absolute;
+            top: 65px;
+            left: 50px;
+            width: 75px;
+            height: 23px;
+            background: #9aa9b5;
+            border-radius: 30px;
+            opacity: 0.5;
+        }
+
+        .cloud::before {
+            content: "";
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            width: 35px;
+            height: 35px;
+            background: #9aa9b5;
+            border-radius: 50%;
+        }
+
+        .cloud::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            background: #9aa9b5;
+            border-radius: 50%;
+        }
+
+        .turbine {
+            position: relative;
+            width: 240px;
+            height: 250px;
+            margin-top: 30px;
+        }
+
+        .tower {
+            position: absolute;
+            bottom: 0;
+            left: 112px;
+            width: 16px;
+            height: 165px;
+            background: linear-gradient(to right, #aab4bd, #ffffff, #77838d);
+            clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+        }
+
+        .rotor {
+            position: absolute;
+            top: 20px;
+            left: 120px;
+            width: 0;
+            height: 0;
+            transform-origin: center;
+            z-index: 2;
+        }
+
+        .blade {
+            position: absolute;
+            left: -8px;
+            bottom: 0;
+            width: 16px;
+            height: 110px;
+            background: linear-gradient(to right, #dce4ea, #ffffff, #aab4bd);
+            clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+            transform-origin: center bottom;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .blade:nth-child(2) {
+            transform: rotate(120deg);
+        }
+
+        .blade:nth-child(3) {
+            transform: rotate(240deg);
+        }
+
+        .hub {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 20px;
+            height: 20px;
+            background: #ffffff;
+            border: 4px solid #89949e;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
+            background: #263c32;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .control-group {
+            padding: 20px;
+            background: #0e0e0e;
+            border: 1px solid #303030;
+            border-radius: 12px;
+        }
+
+        .control-header {
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-header label {
+            color: #cccccc;
+            font-size: 14px;
+        }
+
+        .control-value {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .range-labels {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: #777777;
+            font-size: 12px;
+        }
+
+        .results {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-box {
+            padding: 22px 15px;
+            background: #0e0e0e;
+            border: 1px solid #303030;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .result-box p {
+            margin-bottom: 12px;
+            color: #999999;
+            font-size: 13px;
+        }
+
+        .result-box h2 {
+            font-size: clamp(22px, 5vw, 30px);
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .formula-box {
+            margin-top: 20px;
+            padding: 18px;
+            background: #202020;
+            border: 1px solid #353535;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .formula-box p {
+            margin-bottom: 10px;
+            color: #aaaaaa;
+            font-size: 13px;
+        }
+
+        .formula {
+            font-family: "Courier New", monospace;
+            font-size: 18px;
+            color: #ffffff;
+        }
+
+        .reset-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #ffffff;
+            border: none;
+            border-radius: 10px;
+            color: #080808;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-button:hover {
+            background: #cccccc;
+        }
+
+        @media (max-width: 550px) {
+            .turbine-card {
+                padding: 22px 15px;
+            }
+
+            .turbine-card h1 {
+                font-size: 23px;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .visual-area {
+                height: 270px;
+            }
+
+            .turbine {
+                transform: scale(0.85);
+            }
+
+            .results {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="turbine-container">
+
+        <div class="turbine-card">
+
+            <h1>Wind Turbine Power</h1>
+
+            <p class="description">
+                Explore how wind speed and blade length affect turbine power generation.
+            </p>
+
+            <div class="visual-area">
+
+                <div class="sun"></div>
+                <div class="cloud"></div>
+
+                <div class="turbine">
+
+                    <div class="tower"></div>
+
+                    <div class="rotor" id="rotor">
+                        <div class="blade"></div>
+                        <div class="blade"></div>
+                        <div class="blade"></div>
+                        <div class="hub"></div>
+                    </div>
+
+                </div>
+
+                <div class="ground"></div>
+
+            </div>
+
+            <div class="controls">
+
+                <div class="control-group">
+
+                    <div class="control-header">
+                        <label for="windSpeed">Wind Speed</label>
+                        <span class="control-value" id="windValue">8 m/s</span>
+                    </div>
+
+                    <input
+                        type="range"
+                        id="windSpeed"
+                        min="1"
+                        max="25"
+                        value="8"
+                        step="0.5"
+                    >
+
+                    <div class="range-labels">
+                        <span>1 m/s</span>
+                        <span>25 m/s</span>
+                    </div>
+
+                </div>
+
+                <div class="control-group">
+
+                    <div class="control-header">
+                        <label for="bladeLength">Blade Length</label>
+                        <span class="control-value" id="bladeValue">30 m</span>
+                    </div>
+
+                    <input
+                        type="range"
+                        id="bladeLength"
+                        min="5"
+                        max="80"
+                        value="30"
+                        step="1"
+                    >
+
+                    <div class="range-labels">
+                        <span>5 m</span>
+                        <span>80 m</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="results">
+
+                <div class="result-box">
+                    <p>Power Output</p>
+                    <h2 id="powerOutput">0 kW</h2>
+                </div>
+
+                <div class="result-box">
+                    <p>Rotor Swept Area</p>
+                    <h2 id="sweptArea">0 m²</h2>
+                </div>
+
+            </div>
+
+            <div class="formula-box">
+
+                <p>Wind Power Formula</p>
+
+                <div class="formula">
+                    P = ½ × ρ × A × v³
+                </div>
+
+                <p style="margin-top: 12px; margin-bottom: 0;">
+                    ρ = Air density | A = Swept area | v = Wind speed
+                </p>
+
+            </div>
+
+            <button class="reset-button" onclick="resetSimulation()">
+                Reset Simulation
+            </button>
+
+        </div>
+        
+    </main>
+
+    <script>
+        const windSpeed = document.getElementById("windSpeed");
+        const bladeLength = document.getElementById("bladeLength");
+
+        const windValue = document.getElementById("windValue");
+        const bladeValue = document.getElementById("bladeValue");
+
+        const powerOutput = document.getElementById("powerOutput");
+        const sweptArea = document.getElementById("sweptArea");
+
+        const rotor = document.getElementById("rotor");
+
+        const airDensity = 1.225;
+        const powerCoefficient = 0.4;
+
+        let rotation = 0;
+        let animationFrame;
+
+        function updateSimulation() {
+            const speed = Number(windSpeed.value);
+            const length = Number(bladeLength.value);
+
+            const area = Math.PI * length * length;
+
+            const power =
+                0.5 *
+                airDensity *
+                area *
+                Math.pow(speed, 3) *
+                powerCoefficient;
+
+            windValue.textContent = speed + " m/s";
+            bladeValue.textContent = length + " m";
+
+            powerOutput.textContent = formatPower(power);
+            sweptArea.textContent = formatArea(area);
+
+            updateAnimation(speed);
+
+        }
+
+        function formatPower(power) {
+            if (power >= 1000000) {
+                return (power / 1000000).toFixed(2) + " MW";
+            }
+
+            return (power / 1000).toFixed(2) + " kW";
+        }
+
+        function formatArea(area) {
+            return area.toLocaleString("en-US", {
+                maximumFractionDigits: 0
+            }) + " m²";
+        }
+
+        function updateAnimation(speed) {
+            cancelAnimationFrame(animationFrame);
+
+            function animate() {
+                rotation += speed * 0.15;
+
+                rotor.style.transform =
+                    `rotate(${rotation}deg)`;
+
+                animationFrame = requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        function resetSimulation() {
+            windSpeed.value = 8;
+            bladeLength.value = 30;
+
+            updateSimulation();
+        }
+
+        windSpeed.addEventListener("input", updateSimulation);
+        bladeLength.addEventListener("input", updateSimulation);
+
+        updateSimulation();
+
+    </script>
+
+</body>
+
+</html>
